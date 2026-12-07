@@ -55,6 +55,9 @@ if ! ditto "$source_app" "$destination"; then
     fail "无法复制 App 到 ${HOME}/Applications"
 fi
 
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
+    -f "$destination"
+pluginkit -a "$destination/Contents/PlugIns/FinderNewDocsFinderSync.appex"
 open "$destination" || fail "App 已安装，但首次启动失败。请按 macOS 提示在系统设置中允许打开。"
 
 for _ in {1..15}; do

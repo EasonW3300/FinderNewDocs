@@ -47,20 +47,26 @@ final class FinderNewDocsFinderSync: FIFinderSync {
     }
 
     @objc private func createDocument(_ sender: NSMenuItem) {
+        NSLog("FinderNewDocs create action: %@", sender.title)
         guard let rawValue = sender.representedObject as? String,
               let format = DocumentFormat(rawValue: rawValue) else {
+            NSLog("FinderNewDocs invalid menu item")
             return
         }
         let controller = FIFinderSyncController.default()
         let target = controller.targetedURL() ?? controller.selectedItemURLs()?.first
+        NSLog("FinderNewDocs target: %@", target?.path ?? "nil")
         guard let directory = DocumentDestination.directory(for: target) else {
+            NSLog("FinderNewDocs invalid directory")
             showError(DocumentCreationError.invalidDirectory(target ?? URL(fileURLWithPath: "/")))
             return
         }
         do {
             let created = try DocumentCreator.create(format: format, in: directory)
+            NSLog("FinderNewDocs created: %@", created.path)
             NSWorkspace.shared.activateFileViewerSelecting([created])
         } catch {
+            NSLog("FinderNewDocs creation failed: %@", error.localizedDescription)
             showError(error)
         }
     }
