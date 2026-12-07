@@ -46,6 +46,8 @@ printf '这是个人测试版，使用临时签名，尚未经过 Apple 公证�
 
 mkdir -p "${HOME}/Applications"
 backup_app="${temporary_directory}/previous.app"
+killall FinderNewDocs 2>/dev/null || true
+killall FinderNewDocsFinderSync 2>/dev/null || true
 if [[ -e "$destination" ]]; then
     mv "$destination" "$backup_app"
 fi
@@ -74,6 +76,7 @@ fi
 pluginkit -e use -i "$extension_id" || true
 extension_state="$(pluginkit -m -i "$extension_id" 2>/dev/null || true)"
 if printf '%s\n' "$extension_state" | grep -Eq "^[[:space:]]*\\+.*${extension_id}"; then
+    killall Finder 2>/dev/null || true
     printf '测试版已安装并启用扩展。请在 Finder 文件夹中右键，检查“新建文档”菜单。\n'
 else
     printf 'App 已安装。请在“系统设置 → 通用 → 登录项与扩展 → 扩展”中启用 FinderNewDocs。\n'

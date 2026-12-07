@@ -44,12 +44,18 @@ jobs:
             DerivedData/Build/Products/Debug/FinderNewDocs.app \
             FinderNewDocs-macos-arm64.zip
           shasum -a 256 FinderNewDocs-macos-arm64.zip > FinderNewDocs-macos-arm64.zip.sha256
+          hdiutil create -volname FinderNewDocs \
+            -srcfolder DerivedData/Build/Products/Debug/FinderNewDocs.app \
+            -ov -format UDZO FinderNewDocs-macos-arm64.dmg
+          shasum -a 256 FinderNewDocs-macos-arm64.dmg > FinderNewDocs-macos-arm64.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: FinderNewDocs-macos-arm64-test
           path: |
             FinderNewDocs-macos-arm64.zip
             FinderNewDocs-macos-arm64.zip.sha256
+            FinderNewDocs-macos-arm64.dmg
+            FinderNewDocs-macos-arm64.dmg.sha256
       - name: Publish testing release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
@@ -61,4 +67,6 @@ jobs:
           gh release upload testing \
             FinderNewDocs-macos-arm64.zip \
             FinderNewDocs-macos-arm64.zip.sha256 \
+            FinderNewDocs-macos-arm64.dmg \
+            FinderNewDocs-macos-arm64.dmg.sha256 \
             --clobber

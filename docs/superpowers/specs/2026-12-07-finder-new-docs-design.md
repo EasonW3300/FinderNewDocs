@@ -16,8 +16,8 @@
 ## 架构
 
 1. `FinderNewDocsCore` Swift Package 负责目标目录解析、命名、创建文件和模板资源。DOCX、XLSX 使用项目内验证过的 OOXML 空白模板；Markdown 创建 UTF-8 空文件；PDF 使用系统 Core Graphics 创建一页空白 PDF。
-2. `FinderNewDocs.app` 是承载 Finder Sync 扩展的最小宿主 App，提供扩展状态及安装说明。
-3. Finder Sync 扩展向 Finder 提供容器和项目右键菜单，将选中的格式和目标目录交给核心模块。扩展不添加徽标，也不扫描目录内容。
+2. `FinderNewDocs.app` 是承载 Finder Sync 扩展的后台代理 App，负责在沙盒外创建文件。Finder 扩展的沙盒无法直接写入任意目标目录。
+3. Finder Sync 扩展向 Finder 提供容器和项目右键菜单，通过 `findernewdocs://create` URL 将格式和目标目录交给宿主 App。扩展不添加徽标，也不扫描目录内容。
 4. 第一阶段的 `install.sh` 下载同仓库 `testing` 预发布中的临时签名 App，验证归档和代码签名后安装到 `~/Applications`，启动宿主 App，尝试启用扩展并检查注册状态。若 macOS 要求用户手动启用，脚本打开系统设置并给出准确步骤，不报告右键菜单已就绪。
 5. 使用者本机不需要 Xcode。项目在 GitHub Actions 的 macOS 环境中构建 Finder Sync 扩展；从源码手动构建 App 的开发者需要完整 Xcode。
 
@@ -28,6 +28,10 @@
 - Finder Sync 是 Apple 为同步类 App 提供的扩展点，用于通用“新建文件”存在平台适配风险。若实际测试无法可靠覆盖目标位置，不能把安装命令的成功退出等同于右键菜单可用。
 - 用户暂时没有 Apple Developer ID。`testing` 版仅用于个人测试，使用临时签名且未公证；macOS 可能要求用户确认打开。正式版签名公证留待取得发布凭据后完成。
 - 安装不增加 `fnd new` 之类的日常命令行创建入口；用户只需运行一次安装命令。
+
+## 当前验证结果
+
+2026-12-07 在 macOS 15.5 Apple Silicon Mac 上，已从 `testing` Release 运行 `./install.sh`，Finder 右键菜单实际创建 DOCX、XLSX、Markdown、PDF。文件类型、OOXML ZIP 完整性和 PDF 页数均已检查。iCloud Drive、外接磁盘及其他 macOS 版本仍需验证。当前测试版没有 Apple 公证。
 
 ## 验收
 

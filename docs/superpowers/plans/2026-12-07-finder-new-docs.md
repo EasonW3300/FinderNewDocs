@@ -4,7 +4,7 @@
 
 **Goal:** After `git clone` and one `./install.sh` run, provide a Finder right-click menu that creates valid DOCX, XLSX, Markdown, and PDF files on an Apple Silicon Mac.
 
-**Architecture:** A Swift package owns file creation and template resources. A small macOS App embeds a Finder Sync extension that calls the package. The installer downloads a verified Release build by default and can build locally with full Xcode.
+**Architecture:** A Swift package owns file creation and template resources. A sandboxed Finder Sync extension supplies the menu and forwards requests through a custom URL scheme to a background host App that writes the file. The installer downloads a verified Release build.
 
 **Tech Stack:** Swift 6, Foundation, Core Graphics, PDFKit for checks, Finder Sync, Xcode, XcodeGen, POSIX shell, GitHub Actions.
 
@@ -26,10 +26,9 @@
 - `Sources/FinderNewDocsCore/Resources/`: verified OOXML templates.
 - `Sources/FinderNewDocsChecks/main.swift`: executable checks using real temporary directories; this machine's Command Line Tools do not include XCTest or Swift Testing.
 - `project.yml`: versioned XcodeGen definition of the App and Finder Sync targets.
-- `App/`: host App and extension-status screen.
+- `App/`: background host App that handles document creation requests.
 - `Extension/`: Finder Sync menu and target resolution.
 - `install.sh`: Release download, verification, App install, extension enable attempt, and status check.
-- `uninstall.sh`: remove the App and the user's extension election.
 - `.github/workflows/`: test and release workflows.
 - `README.md`: installation, manual extension enablement, support matrix, and troubleshooting.
 
@@ -98,6 +97,10 @@ Expected result: the installed App is verified and the script accurately reports
 - [ ] When Developer ID credentials become available, add a formal Release workflow that signs and notarizes a `.dmg` and script-installable `.zip`.
 - [ ] Document `git clone` → `cd FinderNewDocs` → `./install.sh`, the Finder right-click usage, manual extension enablement, and uninstall in `README.md`.
 - [ ] On a clean Apple Silicon Mac, install from the Git clone and test all four document types. Verify the created DOCX/XLSX in Microsoft Office or compatible apps and PDF in Preview.
+
+## Verified progress
+
+On 2026-12-07, the GitHub Actions App build succeeded. The test ZIP was installed through `./install.sh` on macOS 15.5 arm64, and Finder's right-click menu created all four formats in a real folder. ZIP integrity and PDF page count were checked. The extension could not write directly because of App Sandbox, so the final implementation forwards creation requests to the background host App. The installer now restarts Finder after updating the extension. DMG packaging is being added to CI. iCloud Drive, external volumes, other macOS releases, and clean-account Gatekeeper behavior remain to be tested.
 
 ## Current environment gate
 
