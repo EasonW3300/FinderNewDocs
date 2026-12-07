@@ -5,6 +5,15 @@ import FinderNewDocsCore
 
 @objc(FinderNewDocsFinderSync)
 final class FinderNewDocsFinderSync: FIFinderSync {
+    private var formats: [(String, DocumentFormat)] {
+        [
+            ("Word 文档", .docx),
+            ("Excel 表格", .xlsx),
+            ("Markdown 文档", .md),
+            ("PDF 文档", .pdf)
+        ]
+    }
+
     override init() {
         super.init()
         let home = getpwuid(getuid()).map {
@@ -29,16 +38,9 @@ final class FinderNewDocsFinderSync: FIFinderSync {
         let menu = NSMenu(title: "FinderNewDocs")
         let parent = NSMenuItem(title: "新建文档", action: nil, keyEquivalent: "")
         let submenu = NSMenu(title: "新建文档")
-        let formats: [(String, DocumentFormat)] = [
-            ("Word 文档", .docx),
-            ("Excel 表格", .xlsx),
-            ("Markdown 文档", .md),
-            ("PDF 文档", .pdf)
-        ]
-        for (title, format) in formats {
+        for (title, _) in formats {
             let item = NSMenuItem(title: title, action: #selector(createDocument(_:)), keyEquivalent: "")
             item.target = self
-            item.representedObject = format.rawValue
             submenu.addItem(item)
         }
         parent.submenu = submenu
@@ -48,8 +50,7 @@ final class FinderNewDocsFinderSync: FIFinderSync {
 
     @objc private func createDocument(_ sender: NSMenuItem) {
         NSLog("FinderNewDocs create action: %@", sender.title)
-        guard let rawValue = sender.representedObject as? String,
-              let format = DocumentFormat(rawValue: rawValue) else {
+        guard let format = formats.first(where: { $0.0 == sender.title })?.1 else {
             NSLog("FinderNewDocs invalid menu item")
             return
         }
