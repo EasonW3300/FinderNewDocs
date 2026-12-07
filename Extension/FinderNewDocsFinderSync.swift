@@ -1,4 +1,5 @@
 import AppKit
+import Darwin
 import FinderSync
 import FinderNewDocsCore
 
@@ -6,13 +7,18 @@ import FinderNewDocsCore
 final class FinderNewDocsFinderSync: FIFinderSync {
     override init() {
         super.init()
+        let home = getpwuid(getuid()).map {
+            URL(fileURLWithPath: String(cString: $0.pointee.pw_dir), isDirectory: true)
+        } ?? FileManager.default.homeDirectoryForCurrentUser
         FIFinderSyncController.default().directoryURLs = [
-            FileManager.default.homeDirectoryForCurrentUser,
+            home,
             URL(fileURLWithPath: "/Volumes", isDirectory: true)
         ]
+        NSLog("FinderNewDocs monitoring %@", home.path)
     }
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
+        NSLog("FinderNewDocs menu requested: %ld", menuKind.rawValue)
         switch menuKind {
         case .contextualMenuForContainer, .contextualMenuForItems, .contextualMenuForSidebar:
             break

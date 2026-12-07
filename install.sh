@@ -15,13 +15,21 @@ fail() {
 }
 
 printf '正在下载 FinderNewDocs 最新版本…\n'
-if ! curl -fsSL --retry 3 -o "${temporary_directory}/${archive_name}" \
-    "${release_url}/${archive_name}"; then
-    fail "暂时没有可下载的 Release。请查看 https://github.com/${repository}/releases"
-fi
-if ! curl -fsSL --retry 3 -o "${temporary_directory}/${archive_name}.sha256" \
-    "${release_url}/${archive_name}.sha256"; then
-    fail "缺少 Release 校验文件"
+if command -v gh >/dev/null 2>&1 && \
+    gh release download testing --repo "$repository" \
+        --pattern "${archive_name}*" --dir "$temporary_directory"; then
+    :
+else
+    if ! curl -fsSL --connect-timeout 10 --max-time 60 --retry 2 \
+        -o "${temporary_directory}/${archive_name}" \
+        "${release_url}/${archive_name}"; then
+        fail "无法下载测试版。请查看 https://github.com/${repository}/releases"
+    fi
+    if ! curl -fsSL --connect-timeout 10 --max-time 60 --retry 2 \
+        -o "${temporary_directory}/${archive_name}.sha256" \
+        "${release_url}/${archive_name}.sha256"; then
+        fail "缺少 Release 校验文件"
+    fi
 fi
 
 (cd "$temporary_directory" && shasum -a 256 -c "${archive_name}.sha256") \

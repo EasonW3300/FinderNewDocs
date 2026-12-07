@@ -34,6 +34,7 @@ jobs:
       - name: Package test build
         run: |
           codesign --force --sign - --timestamp=none \
+            --entitlements Extension/FinderNewDocsFinderSync.entitlements \
             DerivedData/Build/Products/Debug/FinderNewDocs.app/Contents/PlugIns/FinderNewDocsFinderSync.appex
           codesign --force --sign - --timestamp=none \
             DerivedData/Build/Products/Debug/FinderNewDocs.app

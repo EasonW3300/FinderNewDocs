@@ -43,6 +43,10 @@ targets:
           NSExtensionAttributes: {}
           NSExtensionPointIdentifier: com.apple.FinderSync
           NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).FinderNewDocsFinderSync"
+    entitlements:
+      path: Extension/FinderNewDocsFinderSync.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
     dependencies:
       - package: FinderNewDocsCore
         product: FinderNewDocsCore
