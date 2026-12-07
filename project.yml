@@ -1,0 +1,54 @@
+name: FinderNewDocs
+options:
+  minimumXcodeGenVersion: 2.44.0
+  bundleIdPrefix: io.github.easonw3300
+  deploymentTarget:
+    macOS: "13.0"
+packages:
+  FinderNewDocsCore:
+    path: .
+targets:
+  FinderNewDocs:
+    type: application
+    platform: macOS
+    sources:
+      - App
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: FinderNewDocs
+        CFBundleShortVersionString: "0.1.0"
+        LSMinimumSystemVersion: "13.0"
+        NSHighResolutionCapable: true
+    dependencies:
+      - target: FinderNewDocsFinderSync
+        embed: true
+        codeSign: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.easonw3300.FinderNewDocs
+        SWIFT_VERSION: 6.0
+        MACOSX_DEPLOYMENT_TARGET: 13.0
+  FinderNewDocsFinderSync:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Extension
+    info:
+      path: Extension/Info.plist
+      properties:
+        CFBundleDisplayName: FinderNewDocs
+        CFBundleShortVersionString: "0.1.0"
+        NSExtension:
+          NSExtensionAttributes: {}
+          NSExtensionPointIdentifier: com.apple.FinderSync
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).FinderNewDocsFinderSync"
+    dependencies:
+      - package: FinderNewDocsCore
+        product: FinderNewDocsCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.easonw3300.FinderNewDocs.FinderSync
+        SWIFT_VERSION: 6.0
+        MACOSX_DEPLOYMENT_TARGET: 13.0
+        APPLICATION_EXTENSION_API_ONLY: YES

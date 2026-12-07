@@ -1,0 +1,63 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Swift core
+        run: swift run FinderNewDocsChecks
+      - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+      - name: Build App and Finder extension
+        run: |
+          xcodebuild \
+            -project FinderNewDocs.xcodeproj \
+            -scheme FinderNewDocs \
+            -configuration Debug \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package test build
+        run: |
+          codesign --force --sign - --timestamp=none \
+            DerivedData/Build/Products/Debug/FinderNewDocs.app/Contents/PlugIns/FinderNewDocsFinderSync.appex
+          codesign --force --sign - --timestamp=none \
+            DerivedData/Build/Products/Debug/FinderNewDocs.app
+          codesign --verify --deep --strict \
+            DerivedData/Build/Products/Debug/FinderNewDocs.app
+          ditto -c -k --sequesterRsrc --keepParent \
+            DerivedData/Build/Products/Debug/FinderNewDocs.app \
+            FinderNewDocs-macos-arm64.zip
+          shasum -a 256 FinderNewDocs-macos-arm64.zip > FinderNewDocs-macos-arm64.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FinderNewDocs-macos-arm64-test
+          path: |
+            FinderNewDocs-macos-arm64.zip
+            FinderNewDocs-macos-arm64.zip.sha256
+      - name: Publish testing release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view testing >/dev/null 2>&1 || \
+            gh release create testing --target "$GITHUB_SHA" --title "Testing build" \
+              --prerelease --notes "Personal testing build. Ad-hoc signed; not notarized."
+          gh release upload testing \
+            FinderNewDocs-macos-arm64.zip \
+            FinderNewDocs-macos-arm64.zip.sha256 \
+            --clobber
