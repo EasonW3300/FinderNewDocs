@@ -60,7 +60,12 @@ final class FinderNewDocsFinderSync: FIFinderSync {
     }
 
     private func showError(_ error: Error) {
-        let alert = NSAlert(error: error)
-        alert.runModal()
+        let message = error.localizedDescription
+        Task { @MainActor in
+            let alert = NSAlert()
+            alert.messageText = "无法新建文档"
+            alert.informativeText = message
+            alert.runModal()
+        }
     }
 }
