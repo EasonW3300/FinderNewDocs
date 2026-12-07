@@ -64,6 +64,7 @@ jobs:
           gh release view testing >/dev/null 2>&1 || \
             gh release create testing --target "$GITHUB_SHA" --title "Testing build" \
               --prerelease --notes "Personal testing build. Ad-hoc signed; not notarized."
+          gh release edit testing --target "$GITHUB_SHA"
           gh release upload testing \
             FinderNewDocs-macos-arm64.zip \
             FinderNewDocs-macos-arm64.zip.sha256 \
