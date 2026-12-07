@@ -62,14 +62,9 @@ final class FinderNewDocsFinderSync: FIFinderSync {
             showError(DocumentCreationError.invalidDirectory(target ?? URL(fileURLWithPath: "/")))
             return
         }
-        do {
-            let created = try DocumentCreator.create(format: format, in: directory)
-            NSLog("FinderNewDocs created: %@", created.path)
-            NSWorkspace.shared.activateFileViewerSelecting([created])
-        } catch {
-            NSLog("FinderNewDocs creation failed: %@", error.localizedDescription)
-            showError(error)
-        }
+        let request = CreationRequest(format: format, directory: directory)
+        NSLog("FinderNewDocs forwarding request: %@", request.url.absoluteString)
+        NSWorkspace.shared.open(request.url)
     }
 
     private func showError(_ error: Error) {

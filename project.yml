@@ -20,10 +20,17 @@ targets:
         CFBundleShortVersionString: "0.1.0"
         LSMinimumSystemVersion: "13.0"
         NSHighResolutionCapable: true
+        LSUIElement: true
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.easonw3300.FinderNewDocs.create
+            CFBundleURLSchemes:
+              - findernewdocs
     dependencies:
       - target: FinderNewDocsFinderSync
         embed: true
         codeSign: true
+      - package: FinderNewDocsCore
+        product: FinderNewDocsCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.easonw3300.FinderNewDocs

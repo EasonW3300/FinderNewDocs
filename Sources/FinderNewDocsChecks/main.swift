@@ -98,6 +98,18 @@ let checks: [(String, () throws -> Void)] = [
             let resolved = DocumentDestination.directory(for: file)
             try check(resolved == directory, "file target did not resolve to its parent")
         }
+    }),
+    ("creation request", {
+        try inTemporaryDirectory { directory in
+            let request = CreationRequest(format: .md, directory: directory)
+            let decoded = CreationRequest(url: request.url)
+            try check(decoded?.format == .md, "request format was lost")
+            try check(decoded?.directory == directory, "request directory was lost")
+            try check(CreationRequest(url: URL(string: "findernewdocs://create?format=bad&directory=/tmp")!) == nil,
+                      "invalid format was accepted")
+            try check(CreationRequest(url: URL(string: "findernewdocs://create?format=md&directory=relative")!) == nil,
+                      "relative directory was accepted")
+        }
     })
 ]
 
